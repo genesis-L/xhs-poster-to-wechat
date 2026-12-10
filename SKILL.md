@@ -15,7 +15,7 @@ user-invocable: true
 
 ## 核心原则（先读这一节，能省掉 80% 的返工）
 
-1. **生图模型只出无文字底图。** 图像模型直接写中文几乎必出乱码（实测：image-01 把「不必每天都赢」画成错字）。中文一律由本地排版器渲染。
+1. **生图模型只出无文字底图。** 图像模型直接写中文几乎必出乱码（实测：image-01 把「写给今天的自己」画成错字）。中文一律由本地排版器渲染。
 2. **排版与出图分离。** 底图可以换，文案可以改；文案写错了只重排一次（秒级），不必重新生图。
 3. **每一张图都要目视验收。** 模型不知道自己在画错字，必须 `read_image` 看一眼：中文是否正确、是否截断、是否压脸。
 4. **贴图文章只存草稿，不群发。** 群发必须由用户在对话中明确要求。
@@ -103,7 +103,7 @@ export MINIMAX_API_KEY=sk-...        # 或 Windows 注册表 HKCU\Environment
 | 入口 | 路径 |
 |---|---|
 | 微信开放平台 | [developers.weixin.qq.com/platform/](https://developers.weixin.qq.com/platform/) → 管理员扫码登录 → 「我的业务」→「公众号 / 服务号」→「基础信息」；AppSecret 在「开发密钥」启用 / 重置 |
-| 公众号后台 | [mp.weixin.qq.com](https://mp.weixin.qq.com) → 「设置与开发」→「基本配置」→「公众号开发信息」 |
+| 公众号后台 | [mp.weixin.qq.com](https://mp.weixin.qq.com) →「设置与开发」→「基本配置」→「公众号开发信息」 |
 
 AppSecret 只在生成时可见一次，忘了只能重置。
 
@@ -164,7 +164,7 @@ python scripts/minimax_image.py --prompt "..." --aspect 3:4 \
 ### 第 2 步 · 本地排版中文
 
 ```bash
-python scripts/render_poster.py bg.jpg "不必每天都赢" "示例落款" out.png
+python scripts/render_poster.py bg.jpg "写给今天的自己" "示例落款" out.png
 ```
 
 默认输出 **1120×1504**（微信贴图建议尺寸，首图自动作封面）。可调参数：
@@ -199,7 +199,7 @@ python scripts/render_poster.py bg.jpg "不必每天都赢" "示例落款" out.p
 
 ```bash
 # 上传图片 → 取 file_id → 注入编辑器 → 填标题描述 → 存草稿 → 自动核验
-python scripts/mp_publish.py --title "情绪会过去，别急着判自己" --desc "简短描述" --images "out1.png" "out2.png"
+python scripts/mp_publish.py --title "示例标题" --desc "简短描述" --images "out1.png" "out2.png"
 ```
 
 脚本会打印 `appmsgid`，并自动跑一次四项核验（标题非空 / 描述非空 / 图片数一致 / 类型 type=77）。
