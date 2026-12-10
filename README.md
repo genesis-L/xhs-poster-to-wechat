@@ -80,6 +80,65 @@ Windows 上也可以写进注册表 `HKCU\Environment`。脚本从环境变量�
 
 > 不需要 AppID / AppSecret，也不需要配 MCP 服务器。
 
+<details>
+<summary>如果你更想用「官方 API」路线（不用浏览器、不用扫码登录）—— 点这里看必配步骤</summary>
+
+官方 API 路线不需要开浏览器，但要**多两件事**：公众号密钥 + **API IP 白名单**。
+这一段是社区用户最容易卡住的地方，按下面的顺序配。
+
+**① 拿 AppID / AppSecret**
+
+两个入口都行：
+
+| 入口 | 路径 |
+|---|---|
+| 微信开放平台 | [developers.weixin.qq.com/platform/](https://developers.weixin.qq.com/platform/) → 管理员扫码登录 → 「我的业务」→「公众号 / 服务号」→「基础信息」→ AppID；AppSecret 在「开发密钥」里启用 / 重置 |
+| 公众号后台 | [mp.weixin.qq.com](https://mp.weixin.qq.com) → 「设置与开发」→「基本配置」→「公众号开发信息」 |
+
+> AppSecret **只在生成时可见一次**，忘了只能重置。
+
+**② 把本机公网 IP 加进 API IP 白名单**（**最容易漏的一步**）
+
+微信只允许白名单里的 IP 调用接口。没配就直接报
+`errcode 40164 invalid ip xxx, not in whitelist`。
+
+- **在哪里配**：[mp.weixin.qq.com](https://mp.weixin.qq.com) → 「设置与开发」→「基本配置」
+  → 页面下方「IP 白名单」→ 点「配置」→ 填 IP → **管理员扫码确认保存**
+- **填什么**：**你自己这台电脑的公网出口 IP**（不是 192.168.x.x 这种内网地址）。
+  在电脑上查（任选一条）：
+
+  ```bash
+  curl ifconfig.me      # macOS / Linux
+  curl ipinfo.io/ip     # 或 Windows PowerShell: (Invoke-WebRequest ipinfo.io/ip).Content
+  ```
+
+  填的是**纯 IPv4**，一行一个，多个之间用回车分隔（不要用逗号连写）。
+
+> ⚠️ 家宽 / 移动网络的 IP 是**动态的**，换网络后会变，变了就再回来改一次。
+> 用固定 IP 的服务器就没这问题。
+
+**③ 放进环境变量**
+
+```bash
+export WECHAT_APPID=wx...
+export WECHAT_APPSECRET=...
+```
+
+Windows 也可写进注册表 `HKCU\Environment`。脚本从环境变量读取，**永不打印密钥**。
+
+**④ 跑起来**
+
+```bash
+python scripts/mp_draft_api.py --mode token     # 先验密钥 + 白名单，通了再往下
+python scripts/mp_draft_api.py --mode batchget  # 看草稿箱现状
+python scripts/mp_draft_api.py --mode draft --images a.png b.png --title "标题" --desc "描述"
+```
+
+官方 API 路线**只存草稿**，不发表。详见 [SKILL.md](SKILL.md) 与
+[references/wechat-official-api.md](references/wechat-official-api.md)。
+
+</details>
+
 ### 成本
 
 | 项目 | 花费 |
@@ -160,6 +219,8 @@ export MINIMAX_API_KEY=sk-...
 > "Write a Xiaohongshu post about {topic} with 3 images in {style}."
 
 Optionally, with a WeChat Official Account logged in, the images can be saved as an image-post draft. No AppID/AppSecret, no MCP server.
+
+There is also an **official-API route** (no browser, no QR login) that additionally needs the account's AppID/AppSecret and your machine's public IP added to the account's **IP whitelist** (Settings & Development → Basic Configuration → IP whitelist). See [SKILL.md](SKILL.md).
 
 ### License
 
