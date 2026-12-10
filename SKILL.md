@@ -28,6 +28,70 @@ user-invocable: true
 | 排版 | Chrome（headless） | 用 `CHROME_BIN` 指定，或自动探测常见安装位置 |
 | 发贴图草稿 | 已登录的 Chrome + CDP 端口 | 默认 9444，用 `MP_CDP_PORT` 覆盖 |
 
+## 配置（社区用户必读，踩坑集中在这）
+
+### ① Python 依赖
+
+```bash
+pip install -r requirements.txt      # 只有 websockets 一个
+```
+
+只有「发公众号草稿」这一步需要它。**只做本地排版出图 → 零 pip 依赖**，Python 标准库就够。
+
+### ② Chrome
+
+- 排版：脚本自动探测常见安装路径；找不到就用 `CHROME_BIN` 指定。
+- 发稿：**必须用带调试端口的 Chrome**，见下。
+
+### ③ 微信公众号账号（扫码登录）
+
+**不需要 MCP 服务器，也不需要 AppID / AppSecret。**
+
+**Step 1 — 用独立 profile 起一个带调试端口的 Chrome**
+
+> ⚠️ **Chrome 136+ 的硬限制**：在**默认**用户数据目录上，`--remote-debugging-port` 会被直接忽略，端口根本不开。
+> 必须同时指定 `--user-data-dir` 指向一个**独立目录**。（[Chrome 官方公告](https://developer.chrome.com/blog/remote-debugging-port)）
+
+Windows（PowerShell）：
+
+```powershell
+$chrome = "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+& $chrome --remote-debugging-port=9444 --user-data-dir="$env:USERPROFILE\chrome-debug-profile" https://mp.weixin.qq.com
+```
+
+macOS / Linux：
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --remote-debugging-port=9444 \
+  --user-data-dir="$HOME/chrome-debug-profile" \
+  https://mp.weixin.qq.com
+```
+
+端口不是 9444 就设环境变量 `MP_CDP_PORT`。
+独立 profile 第一次是干净的，**扫码只需做一次**，之后登录态一直留着。
+
+**Step 2 — 扫码登录**
+
+用你的公众号账号（订阅号/服务号，能发图片消息即可）扫码登录 mp.weixin.qq.com。
+
+**Step 3 — 验证登录态**
+
+```bash
+python scripts/mp_cdp.py --list
+```
+
+看到 `mp.weixin.qq.com/...` 的标签页就说明通了。token 每次运行时从当前页面 URL 解析，不用你管。
+
+### ④ MiniMax API key（只在要 AI 出底图时需要）
+
+```bash
+export MINIMAX_API_KEY=sk-...        # 或 Windows 注册表 HKCU\Environment
+```
+
+只做**本地排版**（已有底图加中文）→ 完全不需要这个。
+脚本从环境变量或注册表读取，**永不打印 key**。
+
 ## 工作流
 
 ### 第 1 步 · 出无文字底图
