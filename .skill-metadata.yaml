@@ -1,0 +1,87 @@
+examples:
+  - id: poster-from-image
+    title:
+      zh: 用已有底图排中文配图
+      en: Render Chinese poster text over an existing background
+    description:
+      zh: 拿一张现成底图，用本地排版器加上准确的中文标题，输出 1120×1504 贴图
+      en: Take an existing background image and render accurate Chinese title text on it, output 1120×1504
+    prompt:
+      zh: |-
+        用这张底图做小红书配图：
+
+        底图：{{底图文件路径}}
+        主标题：{{主标题文字}}
+        落款：{{落款文字}}
+        输出：{{输出 PNG 路径}}
+
+        用本地排版器渲染中文，输出 1120×1504，出图后逐张目视确认中文没有错字、没有截断、没有压脸。
+      en: |-
+        Make a Xiaohongshu poster image from this background:
+
+        Background: {{background image path}}
+        Title: {{main title text}}
+        Footer: {{footer text}}
+        Output: {{output PNG path}}
+
+        Render the Chinese text locally (do not ask an image model to draw it), output 1120×1504,
+        and visually verify every image: correct glyphs, no clipping, no text over the face.
+
+  - id: poster-from-prompt
+    title:
+      zh: 从提示词出配图全套
+      en: Full poster set from a prompt
+    description:
+      zh: 先用生图模型出无文字底图，再本地排中文，产出成套配图
+      en: Generate text-free backgrounds with an image model, then typeset Chinese locally to produce a poster set
+    prompt:
+      zh: |-
+        按这个主题做一套小红书配图：
+
+        主题：{{主题与人群}}
+        画面描述：{{底图画面描述}}
+        标题：{{主标题}}
+        落款：{{落款}}
+        数量：{{张数}}
+        输出目录：{{输出目录}}
+
+        要求：生图模型只出无文字底图（不要让它画中文），中文全部本地排版；
+        每张出图后目视验收；同一份产出物最多生成 2 次。
+      en: |-
+        Build a set of Xiaohongshu poster images for this topic:
+
+        Topic: {{topic and audience}}
+        Scene: {{background scene description}}
+        Title: {{main title}}
+        Footer: {{footer}}
+        Count: {{number of images}}
+        Output directory: {{output directory}}
+
+        Requirements: the image model only produces text-free backgrounds (never ask it to draw Chinese);
+        typeset all Chinese locally; visually verify each image; generate each deliverable at most twice.
+
+  - id: wechat-tietu-draft
+    title:
+      zh: 图做成公众号贴图草稿
+      en: Publish images as a WeChat image-post draft
+    description:
+      zh: 用已登录的 Chrome 把图片做成微信公众号「贴图文章」草稿并自动核验
+      en: Use a logged-in Chrome to create a WeChat Official Account image-post draft and verify it automatically
+    prompt:
+      zh: |-
+        把这些图做成微信公众号贴图文章草稿：
+
+        图片：{{图片路径列表}}
+        标题：{{文章标题}}
+        描述：{{文章描述}}
+
+        只存草稿，不群发。存完核验标题、描述、图片数量和文章类型，把 appmsgid 报给我。
+      en: |-
+        Turn these images into a WeChat Official Account image-post draft:
+
+        Images: {{list of image paths}}
+        Title: {{post title}}
+        Description: {{post description}}
+
+        Save as draft only, do not publish. Afterwards verify the title, description, image count and post type,
+        and report the appmsgid back to me.
