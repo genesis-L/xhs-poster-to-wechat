@@ -27,6 +27,7 @@ user-invocable: true
 | 出底图 | MiniMax `image-01` API key | 从环境变量或 Windows 注册表 `HKCU\Environment` 读取，脚本永不打印 key |
 | 排版 | Chrome（headless） | 用 `CHROME_BIN` 指定，或自动探测常见安装位置 |
 | 发贴图草稿 | 已登录的 Chrome + CDP 端口 | 默认 9444，用 `MP_CDP_PORT` 覆盖 |
+| 发贴图草稿（官方 API 路线，可选） | 公众号 AppID + AppSecret + API IP 白名单 | 不用浏览器、不用扫码登录，见「配置 ⑤」 |
 
 ## 配置（社区用户必读，踩坑集中在这）
 
@@ -91,6 +92,55 @@ export MINIMAX_API_KEY=sk-...        # 或 Windows 注册表 HKCU\Environment
 
 只做**本地排版**（已有底图加中文）→ 完全不需要这个。
 脚本从环境变量或注册表读取，**永不打印 key**。
+
+### ⑤ （可选）官方 API 路线：公众号密钥 + API IP 白名单
+
+上面第 ③ 步是**默认路线**（浏览器 + 扫码，零密钥）。
+如果你想**不开浏览器、不扫码登录**，改走微信官方服务端 API，则要多配两件事：
+
+**⑤-1 拿 AppID / AppSecret**
+
+| 入口 | 路径 |
+|---|---|
+| 微信开放平台 | [developers.weixin.qq.com/platform/](https://developers.weixin.qq.com/platform/) → 管理员扫码登录 → 「我的业务」→「公众号 / 服务号」→「基础信息」；AppSecret 在「开发密钥」启用 / 重置 |
+| 公众号后台 | [mp.weixin.qq.com](https://mp.weixin.qq.com) → 「设置与开发」→「基本配置」→「公众号开发信息」 |
+
+AppSecret 只在生成时可见一次，忘了只能重置。
+
+**⑤-2 把本机公网 IP 加进 API IP 白名单**（**最容易漏，漏了必报 40164**）
+
+- **入口**：[mp.weixin.qq.com](https://mp.weixin.qq.com) →「设置与开发」→「基本配置」
+  → 页面下方「IP 白名单」→「配置」→ 填 IP →**管理员扫码确认保存**
+- **填什么**：**这台机器的公网出口 IPv4**（不是 192.168.x.x 内网地址）。查法：
+
+  ```bash
+  curl ifconfig.me                        # macOS / Linux
+  (Invoke-WebRequest ipinfo.io/ip).Content # Windows PowerShell
+  ```
+
+  纯 IPv4，一行一个，多个用回车分隔（不要用逗号连写）。
+- **注意**：家宽 / 移动网络 IP 是**动态的**，换网络要回来改。固定 IP 的服务器没这问题。
+
+**⑤-3 放进环境变量**
+
+```bash
+export WECHAT_APPID=wx...
+export WECHAT_APPSECRET=...
+```
+
+Windows 也可写进注册表 `HKCU\Environment`。脚本**永不打印密钥与完整 access_token**。
+
+**⑤-4 跑官方 API 路线**
+
+```bash
+python scripts/mp_draft_api.py --mode token     # 先验密钥 + 白名单；不通就别往下走
+python scripts/mp_draft_api.py --mode batchget  # 列草稿箱，看每条的 article_type
+python scripts/mp_draft_api.py --mode draft \
+  --images out1.png out2.png --title "标题" --desc "描述"
+```
+
+**只存草稿，不发表。** 官方接口口径见
+[references/wechat-official-api.md](references/wechat-official-api.md)。
 
 ## 工作流
 
@@ -162,9 +212,12 @@ python scripts/mp_verify.py --appmsgid=<APPMSGID>
 
 CDP 连接与微信内部 API 原理、踩坑见 [references/wechat-tietu-api.md](references/wechat-tietu-api.md)。
 
+**另一条路（官方 API）**：不想开浏览器就用 `scripts/mp_draft_api.py`，
+前置条件见上面「配置 ⑤」。
+
 ### 第 5 步 · 交付
 
-把成图路径、草稿 appmsgid、标题、描述一并报告给用户，并明确说明「已存草稿，未群发」。
+把成图路径、草稿 appmsgid（或 media_id）、标题、描述一并报告给用户，并明确说明「已存草稿，未群发」。
 
 ## 合规红线
 
@@ -179,7 +232,7 @@ CDP 连接与微信内部 API 原理、踩坑见 [references/wechat-tietu-api.md
 |---|---|
 | `scripts/minimax_image.py` | MiniMax image-01 直连生图（支持 subject_reference 锁人物一致） |
 | `scripts/render_poster.py` | 底图 + 中文 → 1120×1504 贴图配图（Chrome headless 渲染） |
-| `scripts/mp_publish.py` | 一条命令完成上传 → 注入 → 存草稿 → 核验 |
+| `scripts/mp_publish.py` | 一条命令完成上传 → 注入 → 存草稿 → 核验（浏览器 CDP 路线） |
 | `scripts/mp_verify.py` | 打开指定草稿并核验标题/描述/图片数/类型 |
 | `scripts/mp_upload.py` | 仅上传素材到素材库并回传 file_id |
 | `scripts/mp_save.py` | 仅点「保存为草稿」并监听 XHR 取 appmsgid |
@@ -188,9 +241,11 @@ CDP 连接与微信内部 API 原理、踩坑见 [references/wechat-tietu-api.md
 | `scripts/mp_api_probe.py` | 在指定 mp.weixin 标签页上下文内执行 JS |
 | `scripts/mp_click.py` | 模拟点击辅助 |
 | `scripts/mp_type.py` | 模拟输入辅助 |
+| `scripts/mp_draft_api.py` | **官方 API 路线**：验密钥与 IP 白名单 / 列草稿 / 建 newspic 草稿 + 回读核验（只存草稿） |
 
 ## 参考资料
 
 - [references/wechat-tietu-api.md](references/wechat-tietu-api.md) — 微信贴图内部 API 原理与踩坑
+- [references/wechat-official-api.md](references/wechat-official-api.md) — 官方 API 口径：字段、限额、错误码、IP 白名单
 - [references/image01-notes.md](references/image01-notes.md) — image-01 参数、坑与验收口径
 - [references/poster-layout.md](references/poster-layout.md) — 排版规范参数表
