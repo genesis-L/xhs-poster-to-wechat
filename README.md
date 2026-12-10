@@ -112,9 +112,9 @@ Windows 上也可以写进注册表 `HKCU\Environment`。脚本从环境变量�
   curl ipinfo.io/ip     # 或 Windows PowerShell: (Invoke-WebRequest ipinfo.io/ip).Content
   ```
 
-  填的是**纯 IPv4**（不是 192.168.x.x 内网地址），一行一个，多个之间用回车分隔（不要用逗号连写）。
+  填的是**纯 IPv4**，一行一个，多个之间用回车分隔（不要用逗号连写）。
 
-> ⚠️ 家宽 / 移动网络的 IP 是**动态的**，换网络后会变，变了要回来改一次。
+> ⚠️ 家宽 / 移动网络的 IP 是**动态的**，换网络后会变，变了就再回来改一次。
 > 用固定 IP 的服务器就没这问题。
 
 **③ 放进环境变量**
@@ -131,7 +131,7 @@ Windows 也可写进注册表 `HKCU\Environment`。脚本从环境变量读取�
 ```bash
 python scripts/mp_draft_api.py --mode token     # 先验密钥 + 白名单，通了再往下
 python scripts/mp_draft_api.py --mode batchget  # 看草稿箱现状
-python scripts/mp_draft_api.py --mode draft --images "配图目录/1.png" "配图目录/2.png" --title "标题" --desc "描述"
+python scripts/mp_draft_api.py --mode draft --images a.png b.png --title "标题" --desc "描述"
 ```
 
 官方 API 路线**只存草稿**，不发表。详见 [SKILL.md](SKILL.md) 与
